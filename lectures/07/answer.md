@@ -4,33 +4,123 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-750b040086eaf19ed2a5fe70a5"
+- STEP 4 の `cloudfront_distribution_id`：EQTMTQDVT5SZP
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-12T19:39:42.886000+00:00 2026/12/12/[$LATEST]89524959262f4159a067d29c5b9690b6 Using model: us.amazon.nova-lite-v1:0
+2026-12-12T19:39:43.890000+00:00 2026/12/12/[$LATEST]89524959262f4159a067d29c5b9690b6 Bedrock response: {"output": {"message": {"content": [{"text": "申し訳ありませんが、私は現在の天気や場所に基づく情報にアクセスすることができません。最新の天気情報を得るには、お住まいの地域の天気予報をチェックするか、スマートフォンやインターネットを利用して最新の天気情報を確認することをおすすめします。例えば、天気予報ウェブサイトや天気アプリを使用すると、詳細な天気情報を提供してくれます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 85, "totalTokens": 92, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-12T19:39:43.906000+00:00 2026/12/12/[$LATEST]89524959262f4159a067d29c5b9690b6 REPORT RequestId: 3f4cdae9-b085-41b9-af98-2fcfb6a9186e   Duration: 2993.60 ms    Bill
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：ブランチ lec07 を作成して作業を進めていたが、GitHubへ push しないまま Codespace を終了したため、ブランチ内で行った修正内容や実行結果が失われた。そのため、再度 lec07 ブランチを作成し、最初から再実行し直した。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+
+```text
+動作(ログで確かめたこと):時刻2026-12-12T19:39:42.886000+00:00、使ったモデルus.amazon.nova-lite-v1:0、トークン数"inputTokens": 7, "outputTokens": 85, "totalTokens": 92、実行時間2993.60 ms）
+
+公開範囲:自分自身のメールアドレス。ログインしないと401（認証エラー）が返る
+
+構成:
+【ログイン】
+Cognito
+ ├ aws_cognito_user_pool.chatbot
+ ├ aws_cognito_user_pool_client.chatbot
+ └ aws_api_gateway_authorizer.cognito
+
+【Web画面】
+CloudFront
+ └ aws_cloudfront_distribution.website
+
+S3
+ ├ aws_s3_bucket.website
+ ├ aws_s3_object.index_html
+ ├ aws_s3_object.config_js
+ └ aws_s3_object.frontend[...]
+
+【API】
+API Gateway
+ ├ aws_api_gateway_rest_api.chatbot
+ ├ aws_api_gateway_resource.chat
+ └ aws_api_gateway_method.chat_post
+
+【AI処理】
+Lambda
+ └ aws_lambda_function.chat
+
+【権限】
+IAM
+ └ aws_iam_role.chat_lambda
+
+月額試算:
+質問数=利用者1000 人 × 1 日 10 回 × 30 日 = 300,000 回/月
+推論の月額 = 質問数(300,000 回) × (入力トークン数(7) × 入力単価(0.00000006 USD)＋ 出力トークン数(85) × 出力単価(0.00000024 USD))= 6.246 USD/月
+```
+
+- AI ツールを使った箇所と、自分で確かめた範囲：上記基礎の記録について、構成のみAIツールを使った
+- 気づき・疑問：1コマンドで複雑な処理が動いており、実行内容を理解するのが難しかった。
 
 ### 実装 の記録
 
@@ -74,6 +164,6 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：後で行う（予定の時期：2月）
 - `terraform destroy` の最後の行：
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
